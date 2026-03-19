@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>DCJP-PARIS // SYGNA-4v7</title>
+    <style>
+        :root {
+            --bg: #030a14; /* Deep blue background from your images */
+            --form-bg: #061121;
+            --border: #1a2c47;
+            --text-main: #697d9e;
+            --text-input: #ffffff;
+            --accent: #2c9aff;
+            --nav-active: #ffffff;
+            --nav-text: #697d9e;
+            --danger: #ff4d4d;
+            --popup-bg: #08162b;
+        }
+
+        body, html {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace; /* Precise monospace-style font */
+            font-size: 11px;
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- HEADER (from image_0.png) --- */
+        header {
+            background-color: #051020;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .dcjp-logo { font-size: 1.8em; font-weight: bold; color: #697d9e; letter-spacing: 1px; }
+        .header-sub { font-size: 0.8em; color: #4a5c78; }
+
+        .header-right { text-align: right; }
+        .auth-status { color: #ffffff; }
+        .connection-indicator { display: inline-block; width: 6px; height: 6px; background: #3cba54; border-radius: 50%; margin-right: 5px; }
+
+        /* --- NAVIGATION --- */
+        .top-nav {
+            background-color: #051020;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            padding: 0 20px;
+        }
+
+        .top-nav .nav-item {
+            padding: 12px 15px;
+            text-transform: uppercase;
+            font-size: 10px;
+            color: var(--nav-text);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .top-nav .nav-item:hover { color: #ffffff; }
+        .top-nav .nav-item.active {
+            color: var(--nav-active);
+            border-bottom-color: var(--nav-active);
+        }
+
+        /* --- MAIN CONTAINER (Sidebar + Content) --- */
+        .container {
+            flex: 1;
+            display: flex;
+        }
+
+        /* Sidebar (from image_0.png) */
+        aside {
+            width: 180px;
+            background-color: #051020;
+            border-right: 1px solid var(--border);
+            padding: 20px 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-item {
+            color: var(--accent);
+            padding: 5px 0;
+            position: relative;
+        }
+
+        .sidebar-sub {
+            padding-left: 15px;
+            color: #4a5c78;
+        }
+        .sidebar-sub p { margin: 2px 0; }
+        .sidebar-item.active::after {
+            content: '';
+            position: absolute;
+            left: -10px; top: 0; bottom: 0; width: 3px;
+            background: var(--accent);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Form area (from image_0.png) */
+        .form-box {
+            background-color: var(--form-bg);
+            border: 1px solid var(--border);
+            padding: 40px;
+            width: 90%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .box-title {
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            font-weight: normal;
+        }
+
+        /* Watermark Background - REMOVED per user request */
+
+        /* Form grid (inputs from image_0.png) */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .label {
+            color: #4a5c78;
+            text-transform: uppercase;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        input {
+            background-color: #0b1a2e;
+            border: 1px solid #1a2c47;
+            padding: 8px 10px;
+            color: var(--text-input);
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        input::placeholder { color: #2a3a5a; text-transform: none; }
+
+        /* Search Button */
+        #search-btn {
+            background-color: var(--accent);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+            margin: 30px auto 0;
+            font-size: 11px;
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 10, 20, 0.9);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            border: 4px solid #1a2c47;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- ERROR POPUP (from image_2.png) --- */
+        #error-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error-popup {
+            background-color: var(--popup-bg);
+            border: 2px solid var(--border);
+            border-top: 5px solid var(--danger);
+            padding: 30px;
+            width: 500px;
+            position: relative;
+        }
+
+        .close-btn { position: absolute; top: 10px; right: 10px; color: #4a5c78; cursor: pointer; }
+
+        .popup-header { display: flex; align-items: center; gap: 10px; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; }
+
+        .popup-body { margin-top: 20px; color: #aaa; line-height: 1.5; font-size: 11px;}
+        .highlight-red { color: var(--danger); }
+        .blink { animation: blinker 1s linear infinite; color: var(--danger); }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        /* Technical view log hidden by default */
+        #tech-log { display: none; margin-top: 20px; font-family: monospace; font-size: 9px; color: #555; border-top: 1px solid #1a2c47; padding-top: 10px;}
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-left">
+        <div class="dcjp-logo">DCJP-PARIS</div>
+        <div class="header-sub">REF: 02058817<br>BASE DE DONNÉES INTERNE / RÉSERVÉ AUX PERSONNELS HABILITÉS</div>
+    </div>
+    <div class="header-right">
+        APPAREIL AUTHENTIFIÉ : 635-7635-DC
+        <br>
+        <div class="connection-indicator"></div><span class="auth-status">CONNECTÉ</span>
+    </div>
+</header>
+
+<nav class="top-nav">
+    <div class="nav-item">ACCUEIL</div>
+    <div class="nav-item">TABLEAU DE BORD</div>
+    <div class="nav-item">MESSAGERIE</div>
+    <div class="nav-item">PROCÉDURES</div>
+    <div class="nav-item">EXPERTISES</div>
+    <div class="nav-item active">RECHERCHE</div>
+    <div class="nav-item">PARAMÈTRES</div>
+    <div class="nav-item">DÉCONNEXION</div>
+</nav>
+
+<div class="container">
+    <aside>
+        <div class="sidebar-item">> DOSSIERS</div>
+        <div class="sidebar-sub">
+            <p>> TOUS LES DOSSIERS</p>
+            <p>> EN COURS</p>
+            <p>> CLCS</p>
+            <p>> CLASSÉS SANS SUITE</p>
+            <p>> ARCHIVÉS</p>
+        </div>
+        <br>
+        <div class="sidebar-item active">> RECHERCHE GÉNERALE</div>
+    </aside>
+
+    <main>
+        <div class="form-box">
+            <h2 class="box-title">RECHERCHE DOCUMENTAIRE GÉNÉRALE</h2>
+            
+            <form class="form-grid" id="searchForm">
+                <div class="input-group" style="grid-column: span 2;">
+                    <span class="label">NOM - PRÉNOM / DÉNOMINATION</span>
+                    <input type="text" id="victim-name" name="name" placeholder="Tapez le nom..." autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <span class="label">DATE DE NAISSANCE</span>
+                    <input type="text" placeholder="JJ/MM/AAAA" name="dob">
+                </div>
+                <div class="input-group">
+                    <span class="label">N° DE PARQUET</span>
+                    <input type="text" name="parquet">
+                </div>
+                <div class="input-group">
+                    <span class="label">OFFICIER RÉFÉRENT</span>
+                    <input type="text" name="officier">
+                </div>
+                <div class="input-group">
+                    <span class="label">N° DE PROCÉDURE</span>
+                    <input type="text" name="procedure">
+                </div>
+                <div class="input-group">
+                    <span class="label">JURidiction</span>
+                    <input type="text" value="Toutes" name="juridiction">
+                </div>
+                <div class="input-group">
+                    <span class="label">PÉRIODE</span>
+                    <div style="display:flex; gap:5px; align-items:center;">
+                        <input type="text" placeholder="JJ/MM/AAAA" style="width:100px;" name="start_date">
+                        <span style="color:#aaa;">&rarr;</span>
+                        <input type="text" placeholder="JJ/MM/AAAA" style="width:100px;" name="end_date">
+                    </div>
+                </div>
+            </form>
+            <button id="search-btn" onclick="executeSearch()">LANCER LA RECHERCHE</button>
+        </div>
+    </main>
+</div>
+
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <p style="color:var(--accent); margin-top:20px; text-transform:uppercase; font-size:10px;">Lancement indexation globale...</p>
+</div>
+
+<div id="error-overlay">
+    <div class="error-popup">
+        <span class="close-btn" onclick="closePopup()">[X]</span>
+        <div class="popup-header">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
+            ERREUR DE SYNCHRONISATION
+        </div>
+        <div class="popup-body terminal-code">
+            //ERR_SYNC_676
+            <br><br>
+            PROCÉDURE RÉFÉRENCÉE SOUS DEUX IDENTIFIANTS<br>
+            INCOMPATIBLES (<span class="dc-paris">DC-PARIS</span> / <span class="dli-jap">DLI-JAP</span>).<br>
+            FUSION AUTOMATIQUE ANNULÉE.<br>
+            <br>
+            <span class="blink" id="error-text" onclick="showTechView()">INTERVENTION MANUELLE REQUISE.</span>
+        </div>
+        
+        <div id="tech-log">
+            [SYS_LOG] DC-P.04: UUID mismatch. SyncNode 881 terminated.<br>
+            [INTERPOL] Handle 9-3A-77: DLI_HANDSHAKE_FAILED. Database locked.
+        </div>
+    </div>
+</div>
+
+<script>
+    // Focus automatique au démarrage
+    window.onload = function() {
+        document.getElementById('victim-name').focus();
+    };
+
+    function executeSearch() {
+        const nameInput = document.getElementById('victim-name').value;
+        const mainContainer = document.querySelector('.form-box');
+
+        if(nameInput.length > 5) {
+            // Afficher le chargement ("la fusée")
+            document.getElementById('loading-overlay').style.display = 'flex';
+            
+            // Simulation du délai de recherche globale
+            setTimeout(() => {
+                document.getElementById('loading-overlay').style.display = 'none';
+                
+                // Pop de l'erreur
+                document.getElementById('error-overlay').style.display = 'flex';
+            }, 1500);
+        } else {
+            alert("Veuillez saisir l'identité de la victime (min 6 caractères).");
+        }
+    }
+
+    function showTechView() {
+        document.getElementById('tech-log').style.display = 'block';
+    }
+
+    function closePopup() {
+        document.getElementById('error-overlay').style.display = 'none';
+        // Reload initial state for next take
+        setTimeout(() => location.reload(), 200);
+    }
+</script>
+
+</body>
+</html>
